@@ -1,0 +1,60 @@
+name: ph-intercept
+version: "1.7.1"
+slug: ph_intercept
+description: Real-time pixel-art visualizer and dashboard for Pi-hole, AdGuard Home, Technitium DNS, and Blocky
+url: https://github.com/m00grin/ph-intercept
+arch:
+  - amd64
+  - aarch64
+  - armv7
+  - armhf
+  - i386
+
+startup: application
+boot: auto
+init: false
+ingress: false
+
+ports:
+  4653/tcp: 4653
+
+ports_description:
+  4653/tcp: ph-intercept web UI
+
+webui: "http://[HOST]:[PORT:4653]/"
+
+map:
+  - type: addon_config
+    read_only: false
+
+options:
+  blocker_url: "http://CHANGE.ME"
+  blocker_password: ""
+  blocker_username: ""
+  blocker_token: ""
+  blocker_type: ""
+  blocker_verify_ssl: true
+  return_url: ""
+  bg_mode: "starfield"
+  sky_preset: "summer_triangle"
+  bg_image: ""
+  read_only: false
+  hide_client: false
+  hide_domain: false
+  log_level: "info"
+
+schema:
+  blocker_url: str
+  blocker_password: password?
+  blocker_username: str?
+  blocker_token: password?
+  blocker_type: list(|pihole|adguard|technitium|blocky)?
+  blocker_verify_ssl: bool
+  return_url: str?
+  bg_mode: list(starfield|nebula|outrun|dark)
+  sky_preset: list(summer_triangle|orion|scorpius|southern_cross)
+  bg_image: str?
+  read_only: bool
+  hide_client: bool
+  hide_domain: bool
+  log_level: list(debug|info|warning|error)
