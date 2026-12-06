@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.3
+
+- Removed the unused `addon_config` host directory map — nothing in this
+  add-on reads or writes `/config`, so the grant only widened the
+  container's access to the Home Assistant host filesystem for no reason.
+- Pinned the base image by digest instead of a mutable tag, so Supervisor
+  can't silently rebuild from a swapped `1.7.1` tag.
+
 ## 1.7.2
 
 - Enabled Ingress, with a sidebar panel entry. The direct port-4653 webui
