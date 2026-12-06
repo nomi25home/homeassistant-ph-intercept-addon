@@ -1,5 +1,5 @@
 name: ph-intercept
-version: "1.7.1"
+version: "1.7.2"
 slug: ph_intercept
 description: Real-time pixel-art visualizer and dashboard for Pi-hole, AdGuard Home, Technitium DNS, and Blocky
 url: https://github.com/m00grin/ph-intercept
@@ -13,13 +13,16 @@ arch:
 startup: application
 boot: auto
 init: false
-ingress: false
+ingress: true
+ingress_port: 4653
+panel_icon: mdi:rocket-launch-outline
+panel_title: ph-intercept
 
 ports:
   4653/tcp: 4653
 
 ports_description:
-  4653/tcp: ph-intercept web UI
+  4653/tcp: ph-intercept web UI (direct access, e.g. for a wall-mounted display without HA login)
 
 webui: "http://[HOST]:[PORT:4653]/"
 
