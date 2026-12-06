@@ -34,6 +34,12 @@ options:
   blocker_token: ""
   blocker_type: ""
   blocker_verify_ssl: true
+  blocker2_url: ""
+  blocker2_password: ""
+  blocker2_username: ""
+  blocker2_token: ""
+  blocker2_type: ""
+  blocker2_verify_ssl: true
   return_url: ""
   bg_mode: "starfield"
   sky_preset: "summer_triangle"
@@ -50,6 +56,12 @@ schema:
   blocker_token: password?
   blocker_type: list(|pihole|adguard|technitium|blocky)?
   blocker_verify_ssl: bool
+  blocker2_url: str?
+  blocker2_password: password?
+  blocker2_username: str?
+  blocker2_token: password?
+  blocker2_type: list(|pihole|adguard|technitium|blocky)?
+  blocker2_verify_ssl: bool
   return_url: str?
   bg_mode: list(starfield|nebula|outrun|dark)
   sky_preset: list(summer_triangle|orion|scorpius|southern_cross)

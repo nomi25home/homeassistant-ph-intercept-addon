@@ -20,6 +20,7 @@ detail). Set these in the add-on's **Options** tab, then **Start**.
 | `hide_client` | `HIDE_CLIENT` | no | `true` keeps client names/IPs out of the browser. |
 | `hide_domain` | `HIDE_DOMAIN` | no | `true` tokenizes domains before they reach the browser. |
 | `log_level` | `LOG_LEVEL` | no | `debug`, `info`, `warning`, or `error`. |
+| `blocker2_*` | `BLOCKER2_*` | no | 2-player mode: a second ad-blocker, same fields as `blocker_*` above. |
 
 Blocky needs no login, but needs its CSV query log shared with the container
 as a read-only volume — not configurable from this add-on's Options tab. If
@@ -29,10 +30,11 @@ for Blocky's log directory to `/blocky-logs` instead (or run ph-intercept
 outside Supervisor via its own [compose.yaml](https://github.com/m00grin/ph-intercept/blob/main/compose.yaml)
 for that case).
 
-2-player mode (`BLOCKER2_*` / per-provider ignore lists, etc.) isn't exposed
-as its own Options field; the upstream project supports many more environment
-variables than are listed above. If you need one that isn't here, open an
-issue against this repo and we can add it to `config.yaml`/`run.sh`.
+2-player mode mirrors every `blocker_*` option as `blocker2_*` (`BLOCKER2_URL`,
+`BLOCKER2_TOKEN`, etc.) for a second ad-blocker. Per-provider ignore lists and
+other less-common upstream env vars aren't exposed as their own Options
+field; if you need one that isn't here, open an issue against this repo and
+we can add it to `config.yaml`/`run.sh`.
 
 ## Web UI
 
