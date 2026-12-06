@@ -6,9 +6,8 @@ FROM ghcr.io/m00grin/ph-intercept:1.7.1
 
 USER root
 
-RUN apk add --no-cache su-exec
-
 COPY run.sh /run.sh
 RUN chmod +x /run.sh
 
 ENTRYPOINT ["/run.sh"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "4653", "--timeout-graceful-shutdown", "2", "--no-server-header", "--log-level", "warning"]

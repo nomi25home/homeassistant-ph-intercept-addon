@@ -50,4 +50,13 @@ export LOG_LEVEL="$(read_option log_level 'info')"
 
 chown -R 1000:1000 /app/data 2>/dev/null || true
 
-exec su-exec 1000:1000 "$@"
+# The final image has apk (and su-exec/gosu) stripped out for size, but keeps
+# python3 for the app itself, so use it to drop from root to uid 1000 before
+# exec'ing the upstream CMD.
+exec python3 -c '
+import os, sys
+os.setgroups([])
+os.setgid(1000)
+os.setuid(1000)
+os.execvp(sys.argv[1], sys.argv[1:])
+' "$@"
