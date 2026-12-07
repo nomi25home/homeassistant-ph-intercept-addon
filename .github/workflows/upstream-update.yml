@@ -1,0 +1,105 @@
+name: Check upstream ph-intercept release
+
+on:
+  schedule:
+    - cron: "0 13 * * *" # daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-and-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve current pin and latest upstream release
+        id: versions
+        run: |
+          set -euo pipefail
+          CURRENT=$(grep -oP 'ghcr\.io/m00grin/ph-intercept:\K[0-9][0-9.]*' ph-intercept/Dockerfile)
+          LATEST=$(gh api repos/m00grin/ph-intercept/releases/latest --jq '.tag_name' | sed 's/^v//')
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "Current pin: $CURRENT — latest upstream release: $LATEST"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Stop here if already current
+        if: steps.versions.outputs.current == steps.versions.outputs.latest
+        run: echo "No new upstream release. Nothing to do." && exit 0
+
+      - name: Resolve new image digest
+        if: steps.versions.outputs.current != steps.versions.outputs.latest
+        id: digest
+        run: |
+          set -euo pipefail
+          LATEST="${{ steps.versions.outputs.latest }}"
+          docker pull "ghcr.io/m00grin/ph-intercept:${LATEST}"
+          DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "ghcr.io/m00grin/ph-intercept:${LATEST}" | sed 's/.*@//')
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Resolved digest: $DIGEST"
+
+      - name: Bump Dockerfile pin, add-on version, and changelog
+        if: steps.versions.outputs.current != steps.versions.outputs.latest
+        id: bump
+        run: |
+          set -euo pipefail
+          LATEST="${{ steps.versions.outputs.latest }}"
+          DIGEST="${{ steps.digest.outputs.digest }}"
+          CURRENT_ADDON_VERSION=$(grep -oP '^version:\s*"\K[^"]+' ph-intercept/config.yaml)
+          NEW_ADDON_VERSION=$(python3 -c "
+          parts = '$CURRENT_ADDON_VERSION'.split('.')
+          parts[-1] = str(int(parts[-1]) + 1)
+          print('.'.join(parts))
+          ")
+
+          sed -i "s#ghcr.io/m00grin/ph-intercept:[0-9][0-9.]*@sha256:[0-9a-f]*#ghcr.io/m00grin/ph-intercept:${LATEST}@${DIGEST}#" ph-intercept/Dockerfile
+          sed -i "s/^version: \".*\"/version: \"${NEW_ADDON_VERSION}\"/" ph-intercept/config.yaml
+
+          python3 - "$NEW_ADDON_VERSION" "$LATEST" << 'EOF'
+          import sys, pathlib
+          new_version, upstream_version = sys.argv[1], sys.argv[2]
+          path = pathlib.Path("ph-intercept/CHANGELOG.md")
+          text = path.read_text()
+          entry = (
+              f"## {new_version}\n\n"
+              f"- Bumped the pinned base image to upstream ph-intercept {upstream_version} "
+              "(verified: this wrapper's build still succeeds against the new image).\n\n"
+          )
+          marker = "# Changelog\n\n"
+          assert text.startswith(marker), "CHANGELOG.md does not start with the expected header"
+          path.write_text(marker + entry + text[len(marker):])
+          EOF
+
+          echo "new_addon_version=$NEW_ADDON_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build the bumped image to confirm it still works
+        if: steps.versions.outputs.current != steps.versions.outputs.latest
+        run: docker build -t ph-intercept-upstream-bump-test ph-intercept
+
+      - name: Open a PR with the bump
+        if: steps.versions.outputs.current != steps.versions.outputs.latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST="${{ steps.versions.outputs.latest }}"
+          BRANCH="upstream-bump-${LATEST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add ph-intercept/Dockerfile ph-intercept/config.yaml ph-intercept/CHANGELOG.md
+          git commit -m "Bump pinned base image to upstream ph-intercept ${LATEST}"
+          git push origin "$BRANCH" --force
+          gh pr create \
+            --title "Bump to upstream ph-intercept ${LATEST}" \
+            --body "Upstream published [${LATEST}](https://github.com/m00grin/ph-intercept/releases/tag/v${LATEST}). This bumps the pinned base image digest and the add-on version to ${{ steps.bump.outputs.new_addon_version }}.
+
+          The wrapper build was re-run against the new image in this workflow and succeeded (\`docker build\` exited 0). This only confirms the image still builds — it does not replace checking the add-on actually works (e.g. the Ingress panel) after merging.
+
+          Once merged, Supervisor's \`auto_update\` will pick this up on its own." \
+            --head "$BRANCH" \
+            --base main
