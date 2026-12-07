@@ -1,5 +1,5 @@
 name: ph-intercept
-version: "1.7.3"
+version: "1.7.4"
 slug: ph_intercept
 description: Real-time pixel-art visualizer and dashboard for Pi-hole, AdGuard Home, Technitium DNS, and Blocky
 url: https://github.com/m00grin/ph-intercept

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.4
+
+- Fixed the Ingress panel loading as a black screen: ph-intercept's own
+  frontend requested `/static/...` and `/api/...` from the site root,
+  which Home Assistant answers with 404 under Ingress. A build-time
+  script now rewrites those to relative paths, which still work
+  unchanged on the direct port. Contributed by upstream maintainer
+  m00grin (nomi25home/homeassistant-ph-intercept-addon#1).
+
 ## 1.7.3
 
 - Removed the unused `addon_config` host directory map — nothing in this
