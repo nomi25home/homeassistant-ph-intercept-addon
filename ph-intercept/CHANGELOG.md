@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6
+
+- Bumped the pinned base image to upstream ph-intercept 1.8.0 (verified: this wrapper's build still succeeds against the new image).
+
 ## 1.7.5
 
 - Bumped the pinned base image to upstream ph-intercept 1.7.2 (verified: this wrapper's build still succeeds against the new image).
